@@ -134,3 +134,15 @@ def test_export_reports_unwritable_destination(tmp_path):
     assert f"could not write {out}:" in r.stderr
     assert "Traceback" not in r.stderr
     assert not out.exists()
+
+
+@pytest.mark.parametrize("payload", [{"control": {}, "model": {}, "opt": {}}, {}, [1, 2, 3]])
+def test_export_rejects_non_state_dict_source(tmp_path, payload):
+    torch.save(payload, tmp_path / "conversation-model.pt")
+    out = tmp_path / "out.safetensors"
+    r = subprocess.run([sys.executable, str(ROOT / "simple" / "export_safetensors.py"), "--run", str(tmp_path),
+                        "--out", str(out)], capture_output=True, text=True)
+    assert r.returncode != 0
+    assert "not a model state dict" in r.stderr
+    assert "Traceback" not in r.stderr
+    assert not out.exists()
