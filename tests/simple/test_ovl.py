@@ -612,6 +612,13 @@ class ForkBoundaryTests(unittest.TestCase):
         self.assertEqual(stamp_entry.call_args.args[1]["index"], 2)
         self.assertFalse((Path(args.out) / "timestamps").exists())
 
+    def test_missing_exclude_page_lists_missing_ids_before_creating_output(self):
+        a = self.args(0)
+        a.exclude_page = ["42", "999", "100"]
+        with self.assertRaisesRegex(SystemExit, r"missing 100, 999"):
+            ovl.cmd_fork(a)
+        self.assertFalse(Path(a.out).exists())
+
 class ForkExclusionVerificationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

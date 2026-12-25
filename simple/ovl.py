@@ -601,7 +601,8 @@ def cmd_fork(a):
                 ranges.append([d["target_start"], d["targets"]])
                 docs.append(d["identity"])
     if len(docs) != len(pages):
-        sys.exit("not every requested page is in the Wikipedia stream")
+        missing = sorted(pages - {str(d[1]) for d in docs})
+        sys.exit(f"not every requested page is in the Wikipedia stream: missing {', '.join(missing)}")
     out.mkdir(parents=True, exist_ok=False)
     (out / "recipe.json").write_bytes((src / "recipe.json").read_bytes())
     lines = (src / "chain.jsonl").read_text(encoding="utf-8").splitlines()[:k + 1]
