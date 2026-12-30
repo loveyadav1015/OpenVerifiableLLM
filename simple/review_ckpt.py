@@ -8,6 +8,7 @@ ckpt.tmp file that no chain entry covers, and on leftover recipe.json.tmp. Print
 line per file; exit 1 on any finding, or when there was nothing to review.
     OVL_DEVICE=cpu python simple/review_ckpt.py RUN
 """
+import argparse
 import hashlib
 import json
 import pickletools
@@ -152,7 +153,9 @@ def uncovered_problem(path, covered_names):
 
 
 def main():
-    run = Path(sys.argv[1])
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("run", type=Path, help="run directory containing chain.jsonl and checkpoints")
+    run = p.parse_args().run
     chain = ovl.read_chain(run)
     probe = ovl.TinyGPT(**ovl.RECIPE["model"])
     model_keys = list(probe.state_dict())

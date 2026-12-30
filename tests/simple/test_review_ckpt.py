@@ -252,6 +252,21 @@ class CheckpointReviewTests(unittest.TestCase):
         self.assertEqual(by_file["recipe.json.tmp"]["bytes"], len(tmp_bytes))
         self.assertEqual(by_file["recipe.json.tmp"]["sha256"], hashlib.sha256(tmp_bytes).hexdigest())
 
+    def test_missing_argument_and_help_exit_with_usage(self):
+        with mock.patch.object(sys, "argv", ["review_ckpt.py"]), \
+             contextlib.redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(SystemExit) as cm:
+                review_ckpt.main()
+        self.assertEqual(cm.exception.code, 2)
+        self.assertIn("usage:", err.getvalue())
+
+        with mock.patch.object(sys, "argv", ["review_ckpt.py", "--help"]), \
+             contextlib.redirect_stdout(io.StringIO()) as out:
+            with self.assertRaises(SystemExit) as cm:
+                review_ckpt.main()
+        self.assertEqual(cm.exception.code, 0)
+        self.assertIn("usage:", out.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
